@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Clash | Batting Challenge</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#f7fbff;background:radial-gradient(circle at top,#164c49 0,#092b2b 48%,#061b22 100%);display:grid;place-items:center;padding:22px}
+  .game{width:min(960px,100%);background:#0b252b;border:1px solid #2a5a56;border-radius:24px;overflow:hidden;box-shadow:0 24px 70px #0008}
+  header{padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0d3435;border-bottom:1px solid #28615a}
+  h1{margin:0;font-size:clamp(22px,4vw,34px);letter-spacing:.5px}
+  .tag{color:#a9d9c9;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+  .scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 22px;background:#102d31}
+  .stat{background:#173c3d;border:1px solid #2c6058;border-radius:14px;padding:12px;text-align:center}
+  .stat small{display:block;color:#a9c9bf;text-transform:uppercase;font-size:11px;letter-spacing:1.4px}
+  .stat strong{font-size:27px}
+  .arena{position:relative;margin:20px 22px 0;height:350px;border-radius:18px;overflow:hidden;border:2px solid #3b7560;background:linear-gradient(#8bc8d0 0 35%,#7dbb69 35% 100%)}
+  .sun{position:absolute;right:10%;top:9%;width:48px;height:48px;background:#ffe89a;border-radius:50%;box-shadow:0 0 45px #ffe89a}
+  .stands{position:absolute;top:25%;height:22%;width:100%;background:repeating-linear-gradient(90deg,#274c56 0 24px,#315d62 24px 48px);opacity:.9}
+  .stands:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 13px,#183b43 13px 17px)}
+  .field{position:absolute;bottom:-85px;left:50%;transform:translateX(-50%);width:125%;height:260px;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at center,#a4d47c 0,#5eaa57 65%,#347c49 100%);border-top:5px solid #d4e7a0}
+  .pitch{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:115px;height:215px;background:#c7ae78;border-left:3px solid #e1d1a5;border-right:3px solid #e1d1a5;opacity:.95}
+  .crease{position:absolute;left:50%;transform:translateX(-50%);width:145px;border-top:3px solid #fff;bottom:48px}
+  .stumps{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);height:35px;display:flex;gap:5px;z-index:3}
+  .stumps i{display:block;width:5px;height:35px;background:#fff4cf;border-radius:2px}
+  .batter{position:absolute;bottom:42px;left:calc(50% - 95px);font-size:65px;z-index:4;filter:drop-shadow(0 4px 2px #234)}
+  .bowler{position:absolute;top:39%;left:50%;transform:translateX(-50%);font-size:48px;z-index:3}
+  .ball{position:absolute;top:53%;left:50%;width:17px;height:17px;border-radius:50%;background:#c72d36;border:2px solid #ffd3c5;box-shadow:0 0 12px #ff5b53;z-index:5;display:none}
+  .message{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:#092c2ddd;color:white;font-weight:800;white-space:nowrap;z-index:8}
+  .controls{padding:20px 22px 24px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+  button{border:0;border-radius:13px;padding:14px 24px;font-size:16px;font-weight:800;cursor:pointer;transition:transform .12s,filter .12s}
+  button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+  button:active{transform:scale(.97)}
+  .hit{background:#f5c84b;color:#25302a;min-width:180px;box-shadow:0 5px 0 #b48a22}
+  .secondary{background:#24514e;color:#eafff6;border:1px solid #4b8175}
+  .help{text-align:center;color:#a8c9bf;font-size:13px;padding:0 20px 22px}
+  .result{font-weight:800;color:#ffe28a}
+  @media(max-width:560px){.scoreboard{grid-template-columns:repeat(2,1fr)}.arena{height:300px;margin:14px 12px 0}.batter{left:calc(50% - 85px);font-size:55px}.controls{padding:18px 12px}.hit{width:100%}header{padding:18px}}
+</style>
+</head>
+<body>
+<main class="game">
+  <header>
+    <div><div class="tag">The stadium is yours</div><h1>🏏 Cricket Clash</h1></div>
+    <div class="tag">Batting challenge</div>
+  </header>
+  <section class="scoreboard" aria-label="Match score">
+    <div class="stat"><small>Runs</small><strong id="runs">0</strong></div>
+    <div class="stat"><small>Wickets</small><strong id="wickets">0</strong></div>
+    <div class="stat"><small>Overs</small><strong id="overs">0.0</strong></div>
+    <div class="stat"><small>Target</small><strong id="target">30</strong></div>
+  </section>
+  <section class="arena" aria-label="Cricket field">
+    <div class="sun"></div><div class="stands"></div><div class="field"></div><div class="pitch"></div>
+    <div class="bowler">🏃</div><div class="batter">🏏</div>
+    <div class="stumps"><i></i><i></i><i></i></div><div class="crease"></div>
+    <div class="ball" id="ball"></div><div class="message" id="message">Ready? Face the first ball!</div>
+  </section>
+  <section class="controls">
+    <button class="hit" id="hitBtn">🏏 HIT THE BALL</button>
+    <button class="secondary" id="newBtn">↻ New innings</button>
+  </section>
+  <div class="help">Click HIT THE BALL or press <b>SPACE</b> when the ball reaches you. Timing matters! Score 30 runs before 3 wickets fall.</div>
+</main>
+<script>
+(() => {
+  let runs=0,wickets=0,balls=0,active=false,deliveryTimer=null,ballTimer=null,ballX=50;
+  const $=id=>document.getElementById(id);
+  function update(){
+    $('runs').textContent=runs;$('wickets').textContent=wickets;
+    $('overs').textContent=Math.floor(balls/6)+'.'+(balls%6);
+  }
+  function say(text){$('message').textContent=text}
+  function startDelivery(){
+    if(wickets>=3||runs>=30){finish();return}
+    if(active)return;
+    active=true;ballX=50;
+    const ball=$('ball');ball.style.display='block';ball.style.left='50%';ball.style.top='52%';
+    say('Here comes the ball...');
+    const duration=1050+Math.random()*550;
+    const started=performance.now();
+    function animate(now){
+      if(!active)return;
+      const p=Math.min(1,(now-started)/duration);
+      ball.style.left=(50+(p*12))+'%';
+      ball.style.top=(52+(p*29))+'%';
+      if(p<1)ballTimer=requestAnimationFrame(animate);
+      else{active=false;ball.style.display='none';balls++;wickets++;update();say('Bowled! 🥲 Wicket lost');checkEnd();}
+    }
+    ballTimer=requestAnimationFrame(animate);
+  }
+  function hit(){
+    if(wickets>=3||runs>=30)return;
+    if(!active){say('Wait for the delivery!');return}
+    const ball=$('ball');
+    const top=parseFloat(ball.style.top)||52;
+    const timing=Math.abs(top-69);
+    active=false;cancelAnimationFrame(ballTimer);ball.style.display='none';balls++;
+    if(timing<5){runs+=Math.random()<.35?6:4;say('PERFECT TIMING! 🚀 Boundary!');}
+    else if(timing<11){const score=[1,2,3,4][Math.floor(Math.random()*4)];runs+=score;say(score===4?'FOUR! 🔥':score+' runs! Nice shot!');}
+    else if(timing<18){runs+=1;say('Just a single. Good running!');}
+    else{wickets++;say('Missed it! Wicket lost 😬');}
+    update();checkEnd();
+    if(wickets<3&&runs<30)deliveryTimer=setTimeout(startDelivery,1150);
+  }
+  function checkEnd(){if(wickets>=3||runs>=30){clearTimeout(deliveryTimer);finish();}}
+  function finish(){
+    active=false;cancelAnimationFrame(ballTimer);$('ball').style.display='none';
+    say(runs>=30?'🏆 YOU WON! Target chased!':'INNINGS OVER! Final score: '+runs);
+  }
+  function reset(){
+    clearTimeout(deliveryTimer);cancelAnimationFrame(ballTimer);
+    runs=0;wickets=0;balls=0;active=false;update();$('ball').style.display='none';
+    say('Ready? Face the first ball!');deliveryTimer=setTimeout(startDelivery,700);
+  }
+  $('hitBtn').addEventListener('click',hit);$('newBtn').addEventListener('click',reset);
+  document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();hit();}});
+  update();deliveryTimer=setTimeout(startDelivery,900);
+})();
+</script>
+</body>
+</html>
